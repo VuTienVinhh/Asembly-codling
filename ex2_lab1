@@ -1,0 +1,87 @@
+.data
+array: .space 20      
+input: .asciiz "Please input element "
+index: .asciiz ": "
+enter_index: .asciiz "Please enter index: "
+output_element: .asciiz "Value at index "
+
+.text
+
+main:
+    # Đếm loop
+    li $t0, 0          
+
+# Loop nhập phần tử
+input_loop:
+    bge $t0, 5, output  # i >= 5, thoát loop
+
+    # "Please input element "
+    li $v0, 4
+    la $a0, input
+    syscall
+
+    # In index
+    li $v0, 1
+    move $a0, $t0
+    syscall
+
+    # In ": "
+    li $v0, 4
+    la $a0, index
+    syscall
+
+    # Đọc input
+    li $v0, 5
+    syscall
+
+    # Tính toán địa chỉ
+    la $t1, array      
+    sll $t2, $t0, 2    # Multiply i by 4 (size of an integer)
+    add $t3, $t1, $t2  # tinh toan dia chi(base + offset)
+
+    # Lưu input vô
+    sw $v0, 0($t3)
+
+    addi $t0, $t0, 1
+    j input_loop
+
+output:
+
+    li $v0, 4
+    la $a0, enter_index
+    syscall
+
+
+    li $v0, 5
+    syscall
+
+    #luu so vua nhap vo t4
+    move $t4, $v0
+
+    # Tính toán địa chỉ cho array
+    la $t1, array      
+    sll $t5, $t4, 2    
+    add $t6, $t1, $t5  
+
+    # lấy từ địa chỉ
+    lw $t7, 0($t6)
+
+    # "Value at index "
+    li $v0, 4
+    la $a0, output_element
+    syscall
+
+    # In index
+    li $v0, 1
+    move $a0, $t4
+    syscall
+
+    # ": "
+    li $v0, 4
+    la $a0, index
+    syscall
+
+    # in giá trị
+    li $v0, 1
+    move $a0, $t7
+    syscall

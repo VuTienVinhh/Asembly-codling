@@ -1,0 +1,106 @@
+.data
+	input_a: .asciiz "Insert a: "
+	input_b: .asciiz "Insert b: "
+	input_c: .asciiz "Insert c: "
+	input_d: .asciiz "Insert d: "
+	output_F: .asciiz "F = "
+	remainder: .asciiz ", remainder "
+	invalid_text: .asciiz "invalid"
+.text
+	main:
+	#nhập a
+	li $v0, 4
+	la $a0, input_a
+	syscall
+	li $v0, 5
+       	syscall
+       	move $s0, $v0  
+       	
+       	#nhập b
+       	li $v0, 4
+	la $a0, input_b
+	syscall
+	li $v0, 5
+       	syscall
+       	move $s1, $v0  
+       	
+       	#nhập c
+       	li $v0, 4
+	la $a0, input_c
+	syscall
+	li $v0, 5
+       	syscall
+       	move $s2, $v0
+       	
+       	#nhập d
+       	li $v0, 4
+	la $a0, input_d
+	syscall
+	li $v0, 5
+       	syscall
+       	move $s3, $v0
+       	
+       	#tính (a+10)
+       	addi $t0, $s0, 10
+       	
+       	#tính (b-d)
+       	sub  $t1, $s1, $s3
+       	
+       	#tính (c-2*a)
+       	mul $t2, $s0, 2
+       	sub $t2, $s2, $t2
+       	
+       	#tính (a+10)*(b-d)
+       	mul $t3, $t0, $t1
+       	
+       	# Tính (a + 10) * (b - d) * (c - 2 * a)
+        mul $t3, $t3, $t2
+        
+        # Tính (a + b + c)
+        add $t4, $s0, $s1
+        add $t4, $t4, $s2
+
+        # check có bằng 0 kh
+        beqz $t4, invalid
+        
+        # Tính F 
+        div $t3, $t4
+        mflo $t5  #thương 
+        mfhi $t6  #dư  
+        
+        # In F
+        li $v0, 4
+        la $a0, output_F
+        syscall
+        
+        # In ra thương
+        li $v0, 1
+        move $a0, $t5
+        syscall
+        
+        # In ", remainder "
+        li $v0, 4
+        la $a0, remainder
+        syscall
+        
+        # In ra dư
+        li $v0, 1
+        move $a0, $t6
+        syscall
+        
+        j exit
+
+        
+        
+invalid:
+        li $v0, 4
+        la $a0, invalid_text
+        syscall 
+        j exit
+exit:
+	li $v0,10
+	syscall
+
+       	
+       	
+	

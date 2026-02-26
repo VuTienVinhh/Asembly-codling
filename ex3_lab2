@@ -1,0 +1,104 @@
+.data
+prompt:     .asciiz "Please insert an element: "
+newline:    .asciiz "\n"
+output_msg: .asciiz "Second largest value is "
+found_msg:  .asciiz ", found in index "
+comma:      .asciiz ", "
+nl:         .asciiz "\n"
+
+.align 2               
+array:  .space 40      
+
+.text
+
+main:
+
+    li $t0, 0 # i                  
+    la $t1, array               
+
+read_loop:
+    li $v0, 4
+    la $a0, prompt
+    syscall
+
+    li $v0, 5
+    syscall                    
+
+    sw $v0, 0($t1)             
+    addiu $t1, $t1, 4          
+    addiu $t0, $t0, 1
+
+    li $t2, 10
+    blt $t0, $t2, read_loop
+
+    # tim max va second max
+    la $t1, array
+    lw $t3, 0($t1) # max 
+    li $t4, -2147483648 # second max
+
+    li $t0, 0
+
+find_second_max:
+    lw $t5, 0($t1)
+
+    ble $t5, $t3, check_second
+    move $t4, $t3
+    move $t3, $t5
+    j next
+
+check_second:
+    beq $t5, $t3, next
+    ble $t5, $t4, next
+    move $t4, $t5
+
+next:
+    addiu $t1, $t1, 4
+    addiu $t0, $t0, 1
+    li $t2, 10
+    blt $t0, $t2, find_second_max
+
+    # In second max
+    li $v0, 4
+    la $a0, output_msg
+    syscall
+
+    li $v0, 1
+    move $a0, $t4
+    syscall
+
+    li $v0, 4
+    la $a0, found_msg
+    syscall
+
+    li $t0, 0
+    la $t1, array
+    li $t6, 1                   
+
+print_indices:
+    lw $t5, 0($t1)
+    bne $t5, $t4, skip_print
+
+    beq $t6, 1, skip_comma
+    li $v0, 4
+    la $a0, comma
+    syscall
+
+skip_comma:
+    li $t6, 0
+    li $v0, 1
+    move $a0, $t0
+    syscall
+
+skip_print:
+    addiu $t1, $t1, 4
+    addiu $t0, $t0, 1
+    li $t2, 10
+    blt $t0, $t2, print_indices
+
+    li $v0, 4
+    la $a0, nl
+    syscall
+
+#end
+    li $v0, 10
+    syscall

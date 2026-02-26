@@ -1,0 +1,177 @@
+.data
+    input: .space 256
+    freq: .space 512        
+    char_list: .space 128         
+    comma: .asciiz ", "
+    semicolon: .asciiz "; "
+    newline: .asciiz "\n"
+
+.text
+main:
+  
+    # Nhap chuoi
+    li $v0, 8
+    la $a0, input
+    li $a1, 256
+    syscall
+
+    # Con tro 
+    la $t0, input 
+    la $t1, freq #tro chuoi freq
+
+count_loop:
+    lb $t2, 0($t0)
+    beq $t2, 10, done_count
+    beqz $t2, done_count
+
+    li $t3, 4
+    mul $t4, $t2, $t3
+    add $t5, $t1, $t4
+    
+    lw $t6, 0($t5)
+    addi $t6, $t6, 1
+    sw $t6, 0($t5)
+
+    addi $t0, $t0, 1
+    j count_loop
+
+done_count:
+    # Luu vao char_list
+    la $t0, freq
+    la $t1, char_list
+    
+    
+    li $t2, 0 # i
+    li $t3, 0 # index trong char_list
+
+build_char_list:
+    li $t4, 128
+    bge $t2, $t4, done_build_list
+
+    li $t5, 4
+    mul $t6, $t2, $t5
+    add $t7, $t0, $t6
+    lw $t8, 0($t7) #freq[i]
+    
+    beqz $t8, skip_add
+
+    mul $t9, $t3, $t5
+    add $s0, $t1, $t9
+    	
+    sb $t2, 0($s0)
+    addi $t3, $t3, 1
+
+skip_add:
+    addi $t2, $t2, 1
+    j build_char_list
+
+done_build_list:
+    move $s7, $t3 # s7 = so luong ky tu
+
+#bubble sort
+
+    li $t0, 0 # i
+sort_outer:
+    move $t1, $s7
+    subi $t1, $t1, 1
+    sub $t1, $t1, $t0 # j < n - i - 1
+    
+    li $t2, 0 # j
+sort_inner:
+    bge $t2, $t1, end_sort_inner
+
+    li $t3, 4
+    mul $t4, $t2, $t3
+    la $t5, char_list
+    add $t6, $t5, $t4
+    lb $t7, 0($t6) # char1
+
+    addi $t2, $t2, 1
+    mul $t4, $t2, $t3
+    add $t6, $t5, $t4
+    lb $t8, 0($t6) # char2
+
+    la $t9, freq
+    li $s0, 4
+    
+    # freq[char1]
+    mul $s1, $t7, $s0
+    add $s2, $t9, $s1
+    lw $s3, 0($s2)
+
+    # freq[char2]
+    mul $s1, $t8, $s0
+    add $s2, $t9, $s1
+    lw $s4, 0($s2)
+
+    # so sanh va doi cho
+    blt $s3, $s4, skip_swap #freq1<freq2 ko sưap
+    bgt $s3, $s4, do_swap #freq1>freq2
+    bgt $t7, $t8, do_swap #freq1=freq2
+    j skip_swap
+
+do_swap:
+    subi $t2, $t2, 1
+    
+    mul $t4, $t2, $t3
+    add $t6, $t5, $t4
+    sb $t8, 0($t6) #char2 vao char1
+    
+    addi $t4, $t4, 4
+    add $t6, $t5, $t4
+    sb $t7, 0($t6) #char1 vao char2
+    
+    addi $t2, $t2, 1
+
+skip_swap:
+    j sort_inner
+
+end_sort_inner:
+    addi $t0, $t0, 1
+    blt $t0, $s7, sort_outer
+
+#in ket qua
+
+    li $t0, 0
+print_loop:
+    bge $t0, $s7, done
+
+    li $t1, 4
+    mul $t2, $t0, $t1
+    la $t3, char_list
+    add $t4, $t3, $t2
+    lb $t5, 0($t4)
+
+    # in ky tu
+    li $v0, 11
+    move $a0, $t5
+    syscall
+
+    # in ", "
+    li $v0, 4
+    la $a0, comma
+    syscall
+
+    # in so
+    la $t6, freq
+    mul $t7, $t5, $t1
+    add $t8, $t6, $t7
+    
+    lw $a0, 0($t8)
+    li $v0, 1
+    syscall
+
+    # in ;
+    addi $t0, $t0, 1
+    blt $t0, $s7, print_semicolon
+    j print_loop
+
+print_semicolon:
+    li $v0, 4
+    la $a0, semicolon
+    syscall
+    j print_loop
+
+done:
+    li $v0, 10
+    syscall

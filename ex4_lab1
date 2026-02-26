@@ -1,0 +1,70 @@
+.data
+   	prompt: .asciiz "Please enter a positive integer less than 16: "
+   	output: .asciiz "Its binary form is: "
+   	invalid_text: .asciiz "invalid"
+   	binary: .space 4  # Dành chỗ cho 4 bit 
+.text
+main:
+	
+	# In  Please enter a positive integer less than 16:
+	li $v0, 4
+       	la $a0, prompt
+       	syscall
+       	
+       	#đọc số nhập vô
+       	li $v0, 5
+       	syscall
+       	move $t0, $v0 # lưu vô t0
+       	
+       	#check số
+       	blt $t0, 0, invalid
+       	bge $t0, 16, invalid
+        
+        # In Its binary form is:
+        li $v0, 4
+        la $a0, output	
+        syscall
+        
+        li $t1, 0          
+        la $t3, binary # Địa chỉ cơ sở của mảng
+store_loop:
+        bge $t1, 4, print_reversed_loop    
+
+        div $t0, $t0, 2
+        mfhi $t2         
+        mflo $t0            
+
+        add $t4, $t3, $t1  #tinhs toan dia chi
+        sb $t2, 0($t4)     #luu vao array
+
+        addi $t1, $t1, 1  
+        j store_loop
+
+print_reversed_loop:
+        li $t1, 3          
+    print_loop:
+        blt $t1, 0, exit_loop    
+
+        la $t3, binary 
+        add $t4, $t3, $t1  #tinh toan dia chi
+        lb $a0, 0($t4)     #luu bit tu array vao $a0
+
+        # In bit
+        li $v0, 1
+        syscall
+
+        subi $t1, $t1, 1  
+        j print_loop
+
+exit_loop:
+        j exit
+
+invalid:
+        li $v0, 4
+        la $a0, invalid_text
+        syscall
+        j exit
+
+exit:
+        li $v0, 10
+        syscall
